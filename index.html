@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Résumé JS / jQuery / AJAX — Examen OFPPT/ISTA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0d0f17;
+    --surface: #13161f;
+    --surface2: #1a1e2e;
+    --border: #252a3d;
+    --accent: #4f8aff;
+    --accent2: #ff6b6b;
+    --accent3: #50e3c2;
+    --accent4: #ffd166;
+    --accent5: #c77dff;
+    --text: #e8eaf0;
+    --text-dim: #8b93b0;
+    --code-bg: #0a0c14;
+    --success: #50e3c2;
+    --warn: #ffd166;
+    --danger: #ff6b6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d0f17 0%, #1a1432 50%, #0d1a2a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(79,138,255,0.12) 0%, transparent 70%);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(79,138,255,0.15);
+    border: 1px solid rgba(79,138,255,0.4);
+    color: var(--accent);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(90deg, #4f8aff, #c77dff, #50e3c2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    color: var(--text-dim);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,23,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--accent); border-color: var(--accent); background: rgba(79,138,255,0.08); }
+
+  /* ── LAYOUT ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* ── SECTIONS ── */
+  .section {
+    margin-bottom: 3rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1.2rem 1.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .section-body { padding: 1.8rem; }
+
+  /* colors per section */
+  .js .section-header { background: linear-gradient(90deg, rgba(255,209,102,0.08), transparent); }
+  .js .section-header h2 { color: var(--accent4); }
+  .jq .section-header { background: linear-gradient(90deg, rgba(79,138,255,0.08), transparent); }
+  .jq .section-header h2 { color: var(--accent); }
+  .ajax .section-header { background: linear-gradient(90deg, rgba(80,227,194,0.08), transparent); }
+  .ajax .section-header h2 { color: var(--accent3); }
+  .extra .section-header { background: linear-gradient(90deg, rgba(199,125,255,0.08), transparent); }
+  .extra .section-header h2 { color: var(--accent5); }
+
+  /* ── CARDS ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+  }
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-yellow { background: var(--accent4); }
+  .dot-blue { background: var(--accent); }
+  .dot-green { background: var(--accent3); }
+  .dot-purple { background: var(--accent5); }
+  .dot-red { background: var(--accent2); }
+
+  /* ── CODE ── */
+  pre, code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 0.8rem 0;
+    line-height: 1.6;
+  }
+  code { color: var(--accent3); }
+  pre .kw { color: #c77dff; }
+  pre .fn { color: #4f8aff; }
+  pre .str { color: #ffd166; }
+  pre .cm { color: #5a6080; font-style: italic; }
+  pre .sel { color: #ff6b6b; }
+  pre .val { color: #50e3c2; }
+  pre .num { color: #ff9a3c; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td code { background: var(--surface2); padding: 1px 6px; border-radius: 4px; }
+
+  /* ── SCHEMA/FLOW ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 1.2rem 0;
+  }
+  .flow-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 13px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .flow-step .label { font-size: 10px; color: var(--text-dim); display: block; }
+  .flow-step .val { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .flow-arrow {
+    color: var(--text-dim);
+    font-size: 18px;
+    padding: 0 6px;
+  }
+  .flow-step.green { border-color: var(--accent3); background: rgba(80,227,194,0.06); }
+  .flow-step.green .val { color: var(--accent3); }
+  .flow-step.blue { border-color: var(--accent); background: rgba(79,138,255,0.06); }
+  .flow-step.blue .val { color: var(--accent); }
+  .flow-step.purple { border-color: var(--accent5); background: rgba(199,125,255,0.06); }
+  .flow-step.purple .val { color: var(--accent5); }
+  .flow-step.yellow { border-color: var(--accent4); background: rgba(255,209,102,0.06); }
+  .flow-step.yellow .val { color: var(--accent4); }
+
+  /* ── ALERTS ── */
+  .alert {
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin: 0.8rem 0;
+    font-size: 13.5px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert.tip { background: rgba(80,227,194,0.06); border: 1px solid rgba(80,227,194,0.25); }
+  .alert.warn { background: rgba(255,209,102,0.06); border: 1px solid rgba(255,209,102,0.25); }
+  .alert.danger { background: rgba(255,107,107,0.06); border: 1px solid rgba(255,107,107,0.25); }
+  .alert.info { background: rgba(79,138,255,0.06); border: 1px solid rgba(79,138,255,0.25); }
+  .alert.tip .alert-icon { color: var(--accent3); }
+  .alert.warn .alert-icon { color: var(--accent4); }
+  .alert.danger .alert-icon { color: var(--accent2); }
+  .alert.info .alert-icon { color: var(--accent); }
+
+  /* ── TAGS ── */
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px;
+  }
+  .tag-blue { background: rgba(79,138,255,0.15); color: var(--accent); border: 1px solid rgba(79,138,255,0.3); }
+  .tag-green { background: rgba(80,227,194,0.15); color: var(--accent3); border: 1px solid rgba(80,227,194,0.3); }
+  .tag-red { background: rgba(255,107,107,0.15); color: var(--accent2); border: 1px solid rgba(255,107,107,0.3); }
+  .tag-yellow { background: rgba(255,209,102,0.15); color: var(--accent4); border: 1px solid rgba(255,209,102,0.3); }
+
+  /* ── DIVIDERS ── */
+  h3.sub {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    margin: 1.8rem 0 0.8rem;
+    border-left: 3px solid var(--border);
+    padding-left: 10px;
+  }
+  p { margin: 0.5rem 0; color: var(--text); }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.3rem 0; }
+
+  /* ── EXERCISE ── */
+  .exercise {
+    background: rgba(199,125,255,0.05);
+    border: 1px solid rgba(199,125,255,0.2);
+    border-radius: 10px;
+    padding: 1.2rem;
+    margin: 1rem 0;
+  }
+  .exercise h4 {
+    font-family: 'Syne', sans-serif;
+    color: var(--accent5);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── MONOBLOCK ── */
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  .highlight-box {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent3);
+    padding: 1rem 1.2rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+  }
+  .highlight-box.blue { border-color: var(--accent); }
+  .highlight-box.yellow { border-color: var(--accent4); }
+  .highlight-box.purple { border-color: var(--accent5); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">OFPPT · ISTA · Développement Digital</div>
+  <h1>JS · jQuery · AJAX</h1>
+  <p>Résumé complet orienté examen — tout ce qu'il faut savoir, rien de superflu</p>
+</header>
+
+<nav>
+  <a href="#js-bases">🟡 JS Bases</a>
+  <a href="#jquery">🔵 jQuery</a>
+  <a href="#ajax">🟢 AJAX</a>
+  <a href="#exemples">⚡ Exemples Examen</a>
+  <a href="#pieges">🔴 Pièges</a>
+  <a href="#exercices">✏️ Exercices</a>
+  <a href="#memo">💡 Mémo</a>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════════════ SECTION 1 — JS BASES ══ -->
+<div class="section js" id="js-bases">
+  <div class="section-header">
+    <span class="num">01</span>
+    <h2>⚡ Les Bases de JavaScript</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-yellow"></span> Variables</h3>
+        <pre><span class="kw">var</span>   nom = <span class="str">"Ahmed"</span>;  <span class="cm">// ancienne façon</span>
+<span class="kw">let</span>   age = <span class="num">25</span>;      <span class="cm">// moderne, modifiable</span>
+<span class="kw">const</span> pi  = <span class="num">3.14</span>;   <span class="cm">// constante, immuable</span></pre>
+        <div class="alert tip"><span class="alert-icon">💡</span><span>En examen ISTA : utilisez <code>let</code> pour les valeurs qui changent, <code>const</code> sinon.</span></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-yellow"></span> Fonctions</h3>
+        <pre><span class="cm">// Déclaration classique</span>
+<span class="kw">function</span> <span class="fn">saluer</span>(nom) {
+  <span class="kw">return</span> <span class="str">"Bonjour "</span> + nom;
+}
+
+<span class="cm">// Fonction fléchée (ES6)</span>
+<span class="kw">const</span> <span class="fn">saluer</span> = (nom) => <span class="str">"Bonjour "</span> + nom;
+
+<span class="cm">// Appel</span>
+<span class="fn">saluer</span>(<span class="str">"Ahmed"</span>); <span class="cm">// → "Bonjour Ahmed"</span></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-yellow"></span> Événements DOM</h3>
+        <pre><span class="cm">// Méthode 1 : addEventListener</span>
+document.<span class="fn">getElementById</span>(<span class="str">"btn"</span>)
+  .<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {
+    <span class="fn">alert</span>(<span class="str">"Cliqué !"</span>);
+});
+
+<span class="cm">// Méthode 2 : inline HTML</span>
+<span class="cm">// &lt;button onclick="maFonction()"&gt;...&lt;/button&gt;</span></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-yellow"></span> Manipulation DOM</h3>
+        <pre><span class="cm">// Sélectionner</span>
+document.<span class="fn">getElementById</span>(<span class="str">"id"</span>)
+document.<span class="fn">querySelector</span>(<span class="str">".classe"</span>)
+document.<span class="fn">querySelectorAll</span>(<span class="str">"p"</span>)
+
+<span class="cm">// Modifier</span>
+el.innerHTML = <span class="str">"&lt;b&gt;Texte&lt;/b&gt;"</span>;
+el.textContent = <span class="str">"Texte"</span>;
+el.style.color = <span class="str">"red"</span>;
+el.<span class="fn">setAttribute</span>(<span class="str">"class"</span>, <span class="str">"actif"</span>);</pre>
+      </div>
+    </div>
+
+    <h3 class="sub">Tableau : JavaScript vs jQuery</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Action</th><th>JavaScript pur</th><th>jQuery</th></tr>
+        <tr><td>Sélectionner un élément</td><td><code>document.getElementById("id")</code></td><td><code>$("#id")</code></td></tr>
+        <tr><td>Changer le texte</td><td><code>el.textContent = "..."</code></td><td><code>$("#id").text("...")</code></td></tr>
+        <tr><td>Changer le HTML</td><td><code>el.innerHTML = "..."</code></td><td><code>$("#id").html("...")</code></td></tr>
+        <tr><td>Cacher un élément</td><td><code>el.style.display = "none"</code></td><td><code>$("#id").hide()</code></td></tr>
+        <tr><td>Ajouter une classe</td><td><code>el.classList.add("x")</code></td><td><code>$("#id").addClass("x")</code></td></tr>
+        <tr><td>Événement click</td><td><code>el.addEventListener("click", fn)</code></td><td><code>$("#id").click(fn)</code></td></tr>
+        <tr><td>Requête AJAX</td><td><code>XMLHttpRequest</code> (complexe)</td><td><code>$.ajax({...})</code> (simple)</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ SECTION 2 — jQuery ══ -->
+<div class="section jq" id="jquery">
+  <div class="section-header">
+    <span class="num">02</span>
+    <h2>🔵 jQuery — Bibliothèque JavaScript</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="highlight-box blue">
+      <strong>Définition simple :</strong> jQuery est une <em>bibliothèque JavaScript</em> qui simplifie la manipulation du DOM, les événements et les requêtes AJAX. Sa devise : <strong>"Write Less, Do More"</strong>
+    </div>
+
+    <h3 class="sub">Installation</h3>
+    <pre><span class="cm">&lt;!-- Inclure jQuery dans le HTML (avant vos scripts) --&gt;</span>
+<span class="kw">&lt;script</span> src=<span class="str">"https://code.jquery.com/jquery-3.6.0.min.js"</span><span class="kw">&gt;&lt;/script&gt;</span></pre>
+
+    <h3 class="sub">Syntaxe de base</h3>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> Formule magique</h3>
+        <pre><span class="cm">// $("sélecteur").action()</span>
+$(<span class="str">"#monId"</span>).<span class="fn">hide</span>();
+$(<span class="str">".maClasse"</span>).<span class="fn">show</span>();
+$(<span class="str">"p"</span>).<span class="fn">text</span>(<span class="str">"Bonjour"</span>);</pre>
+        <p style="font-size:13px; color: var(--text-dim);">Le <code>$</code> c'est jQuery. Le sélecteur = CSS.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> document.ready()</h3>
+        <pre><span class="cm">// Attendre que la page soit chargée</span>
+$(document).<span class="fn">ready</span>(<span class="kw">function</span>() {
+  <span class="cm">// Tout votre code jQuery ici !</span>
+  $(<span class="str">"#btn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+    <span class="fn">alert</span>(<span class="str">"Cliqué!"</span>);
+  });
+});
+
+<span class="cm">// Raccourci équivalent :</span>
+$(<span class="kw">function</span>() { <span class="cm">/* ... */</span> });</pre>
+      </div>
+    </div>
+
+    <h3 class="sub">Sélecteurs jQuery</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Sélecteur</th><th>Signification</th><th>Exemple CSS équivalent</th></tr>
+        <tr><td><code>$("p")</code></td><td>Tous les paragraphes</td><td><code>p</code></td></tr>
+        <tr><td><code>$("#titre")</code></td><td>Élément avec id="titre"</td><td><code>#titre</code></td></tr>
+        <tr><td><code>$(".active")</code></td><td>Éléments avec class="active"</td><td><code>.active</code></td></tr>
+        <tr><td><code>$("li:first")</code></td><td>Premier élément li</td><td><code>li:first-child</code></td></tr>
+        <tr><td><code>$("li:last")</code></td><td>Dernier élément li</td><td><code>li:last-child</code></td></tr>
+        <tr><td><code>$("input[type='text']")</code></td><td>Champ texte</td><td>attribut CSS</td></tr>
+        <tr><td><code>$(this)</code></td><td>L'élément actuel (dans un event)</td><td>—</td></tr>
+      </table>
+    </div>
+
+    <h3 class="sub">Méthodes essentielles</h3>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> hide / show / toggle</h3>
+        <pre>$(<span class="str">"#div1"</span>).<span class="fn">hide</span>();    <span class="cm">// cacher</span>
+$(<span class="str">"#div1"</span>).<span class="fn">show</span>();    <span class="cm">// afficher</span>
+$(<span class="str">"#div1"</span>).<span class="fn">toggle</span>();  <span class="cm">// cacher/afficher</span>
+
+<span class="cm">// Avec durée (ms)</span>
+$(<span class="str">"#div1"</span>).<span class="fn">hide</span>(<span class="num">500</span>);
+$(<span class="str">"#div1"</span>).<span class="fn">show</span>(<span class="str">"slow"</span>);</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> html() / text() / val()</h3>
+        <pre><span class="cm">// html() = innerHTML</span>
+$(<span class="str">"#d"</span>).<span class="fn">html</span>();          <span class="cm">// lire</span>
+$(<span class="str">"#d"</span>).<span class="fn">html</span>(<span class="str">"&lt;b&gt;X&lt;/b&gt;"</span>); <span class="cm">// écrire</span>
+
+<span class="cm">// text() = textContent</span>
+$(<span class="str">"#d"</span>).<span class="fn">text</span>();        <span class="cm">// lire</span>
+$(<span class="str">"#d"</span>).<span class="fn">text</span>(<span class="str">"Salut"</span>); <span class="cm">// écrire</span>
+
+<span class="cm">// val() = valeur d'un input</span>
+$(<span class="str">"#inp"</span>).<span class="fn">val</span>();      <span class="cm">// lire</span>
+$(<span class="str">"#inp"</span>).<span class="fn">val</span>(<span class="str">"..."</span>); <span class="cm">// écrire</span></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> append() / remove()</h3>
+        <pre><span class="cm">// append = ajouter à la fin</span>
+$(<span class="str">"#liste"</span>).<span class="fn">append</span>(<span class="str">"&lt;li&gt;Nouvel item&lt;/li&gt;"</span>);
+
+<span class="cm">// prepend = ajouter au début</span>
+$(<span class="str">"#liste"</span>).<span class="fn">prepend</span>(<span class="str">"&lt;li&gt;Premier&lt;/li&gt;"</span>);
+
+<span class="cm">// remove = supprimer l'élément</span>
+$(<span class="str">"#item5"</span>).<span class="fn">remove</span>();
+
+<span class="cm">// empty = vider le contenu</span>
+$(<span class="str">"#liste"</span>).<span class="fn">empty</span>();</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> each()</h3>
+        <pre><span class="cm">// Boucle sur chaque élément</span>
+$(<span class="str">"li"</span>).<span class="fn">each</span>(<span class="kw">function</span>(index, element) {
+  <span class="fn">console</span>.<span class="fn">log</span>(index, $(this).<span class="fn">text</span>());
+});
+
+<span class="cm">// Pratique : ajouter une classe à chaque</span>
+$(<span class="str">"tr"</span>).<span class="fn">each</span>(<span class="kw">function</span>(i) {
+  <span class="kw">if</span> (i % <span class="num">2</span> === <span class="num">0</span>) $(this).<span class="fn">addClass</span>(<span class="str">"pair"</span>);
+});</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> Classes & CSS</h3>
+        <pre>$(<span class="str">"#el"</span>).<span class="fn">addClass</span>(<span class="str">"actif"</span>);
+$(<span class="str">"#el"</span>).<span class="fn">removeClass</span>(<span class="str">"actif"</span>);
+$(<span class="str">"#el"</span>).<span class="fn">toggleClass</span>(<span class="str">"actif"</span>);
+$(<span class="str">"#el"</span>).<span class="fn">hasClass</span>(<span class="str">"actif"</span>); <span class="cm">// true/false</span>
+
+<span class="cm">// Changer le style CSS</span>
+$(<span class="str">"#el"</span>).<span class="fn">css</span>(<span class="str">"color"</span>, <span class="str">"red"</span>);
+$(<span class="str">"#el"</span>).<span class="fn">css</span>({
+  color: <span class="str">"red"</span>,
+  fontSize: <span class="str">"20px"</span>
+});</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> Événements jQuery</h3>
+        <pre>$(<span class="str">"#btn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {...});
+$(<span class="str">"#inp"</span>).<span class="fn">change</span>(<span class="kw">function</span>() {...});
+$(<span class="str">"#el"</span>).<span class="fn">mouseenter</span>(<span class="kw">function</span>() {...});
+$(<span class="str">"#el"</span>).<span class="fn">mouseleave</span>(<span class="kw">function</span>() {...});
+$(<span class="str">"#frm"</span>).<span class="fn">submit</span>(<span class="kw">function</span>(e) {
+  e.<span class="fn">preventDefault</span>(); <span class="cm">// bloquer rechargement</span>
+});
+
+<span class="cm">// Méthode universelle</span>
+$(<span class="str">"#btn"</span>).<span class="fn">on</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {...});</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ SECTION 3 — AJAX ══ -->
+<div class="section ajax" id="ajax">
+  <div class="section-header">
+    <span class="num">03</span>
+    <h2>🟢 AJAX — La Partie la Plus Importante !</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="highlight-box">
+      <strong>Définition simple :</strong> AJAX (<em>Asynchronous JavaScript And XML</em>) permet d'envoyer et recevoir des données du serveur <strong>sans recharger la page</strong>. C'est ce qui rend les sites modernes dynamiques et rapides.
+    </div>
+
+    <h3 class="sub">Schéma de fonctionnement AJAX</h3>
+
+    <div class="flow" style="justify-content: center; flex-wrap: wrap; gap: 4px;">
+      <div class="flow-step yellow">
+        <span class="label">1. Utilisateur</span>
+        <span class="val">🖱 Action</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step blue">
+        <span class="label">2. Navigateur</span>
+        <span class="val">$.ajax()</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step purple">
+        <span class="label">3. Serveur</span>
+        <span class="val">PHP / API</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step green">
+        <span class="label">4. Réponse</span>
+        <span class="val">JSON / HTML</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step yellow">
+        <span class="label">5. Affichage</span>
+        <span class="val">success()</span>
+      </div>
+    </div>
+
+    <div class="alert info"><span class="alert-icon">ℹ️</span><span><strong>Clé :</strong> Tout se passe en arrière-plan (<em>asynchrone</em>). La page ne se recharge pas. L'utilisateur ne voit aucune interruption.</span></div>
+
+    <h3 class="sub">Syntaxe complète de $.ajax()</h3>
+    <pre>$.<span class="fn">ajax</span>({
+  url:      <span class="str">"data.php"</span>,       <span class="cm">// URL du serveur</span>
+  type:     <span class="str">"GET"</span>,            <span class="cm">// Méthode : GET ou POST</span>
+  dataType: <span class="str">"json"</span>,          <span class="cm">// Type de réponse attendue</span>
+  data: {                      <span class="cm">// Données envoyées (optionnel)</span>
+    id: <span class="num">5</span>,
+    nom: <span class="str">"Ahmed"</span>
+  },
+  success: <span class="kw">function</span>(reponse) { <span class="cm">// Si tout va bien</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(reponse);
+    $(<span class="str">"#resultat"</span>).<span class="fn">html</span>(reponse.nom);
+  },
+  error: <span class="kw">function</span>(xhr, status, err) { <span class="cm">// Si erreur</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Erreur :"</span>, err);
+    $(<span class="str">"#resultat"</span>).<span class="fn">html</span>(<span class="str">"Une erreur s'est produite"</span>);
+  }
+});</pre>
+
+    <h3 class="sub">Tableau des paramètres $.ajax()</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Paramètre</th><th>Valeurs possibles</th><th>Rôle</th></tr>
+        <tr><td><code>url</code></td><td>Chaîne de caractères</td><td>Adresse du serveur / fichier PHP</td></tr>
+        <tr><td><code>type</code></td><td><code>"GET"</code> · <code>"POST"</code></td><td>Méthode d'envoi HTTP</td></tr>
+        <tr><td><code>dataType</code></td><td><code>"json"</code> · <code>"html"</code> · <code>"text"</code></td><td>Format de réponse attendu</td></tr>
+        <tr><td><code>data</code></td><td>Objet JS ou chaîne</td><td>Données à envoyer au serveur</td></tr>
+        <tr><td><code>success</code></td><td>function(reponse)</td><td>Callback si requête réussie</td></tr>
+        <tr><td><code>error</code></td><td>function(xhr, s, e)</td><td>Callback si erreur</td></tr>
+        <tr><td><code>async</code></td><td><code>true</code> / <code>false</code></td><td>Asynchrone (true par défaut)</td></tr>
+        <tr><td><code>contentType</code></td><td><code>"application/json"</code></td><td>Format des données envoyées</td></tr>
+      </table>
+    </div>
+
+    <h3 class="sub">GET vs POST</h3>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-green"></span> GET — Récupérer des données</h3>
+        <pre><span class="cm">// Simple : récupérer une liste</span>
+$.<span class="fn">ajax</span>({
+  url: <span class="str">"produits.php"</span>,
+  type: <span class="str">"GET"</span>,
+  dataType: <span class="str">"json"</span>,
+  success: <span class="kw">function</span>(data) {
+    <span class="cm">// data = tableau JSON reçu</span>
+    $.each(data, <span class="kw">function</span>(i, item) {
+      $(<span class="str">"#liste"</span>).<span class="fn">append</span>(
+        <span class="str">"&lt;li&gt;"</span> + item.nom + <span class="str">"&lt;/li&gt;"</span>
+      );
+    });
+  },
+  error: <span class="kw">function</span>() {
+    <span class="fn">alert</span>(<span class="str">"Erreur de chargement"</span>);
+  }
+});</pre>
+        <div class="alert tip" style="margin-top:0.5rem"><span class="alert-icon">💡</span><span>GET : données visibles dans l'URL. Pour lire seulement.</span></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> POST — Envoyer des données</h3>
+        <pre><span class="cm">// Envoyer un formulaire</span>
+$(<span class="str">"#btnSave"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  $.<span class="fn">ajax</span>({
+    url: <span class="str">"save.php"</span>,
+    type: <span class="str">"POST"</span>,
+    dataType: <span class="str">"json"</span>,
+    data: {
+      nom: $(<span class="str">"#nom"</span>).<span class="fn">val</span>(),
+      age: $(<span class="str">"#age"</span>).<span class="fn">val</span>()
+    },
+    success: <span class="kw">function</span>(rep) {
+      <span class="kw">if</span> (rep.status === <span class="str">"ok"</span>) {
+        $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">"Enregistré ✓"</span>);
+      }
+    },
+    error: <span class="kw">function</span>() {
+      $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">"Erreur !"</span>);
+    }
+  });
+});</pre>
+        <div class="alert warn" style="margin-top:0.5rem"><span class="alert-icon">⚠️</span><span>POST : données dans le corps HTTP. Pour créer/modifier.</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Raccourcis AJAX jQuery</h3>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-green"></span> $.get() — Raccourci GET</h3>
+        <pre><span class="cm">// Plus court que $.ajax()</span>
+$.<span class="fn">get</span>(<span class="str">"data.php"</span>, {id: <span class="num">3</span>}, <span class="kw">function</span>(rep) {
+  $(<span class="str">"#div"</span>).<span class="fn">html</span>(rep);
+});</pre>
+      </div>
+      <div class="card">
+        <h3><span class="dot dot-blue"></span> $.post() — Raccourci POST</h3>
+        <pre><span class="cm">// Plus court que $.ajax()</span>
+$.<span class="fn">post</span>(<span class="str">"save.php"</span>, {nom:<span class="str">"Ali"</span>}, <span class="kw">function</span>(rep) {
+  $(<span class="str">"#msg"</span>).<span class="fn">html</span>(rep);
+});</pre>
+      </div>
+      <div class="card">
+        <h3><span class="dot dot-green"></span> $.getJSON() — JSON direct</h3>
+        <pre><span class="cm">// Récupérer du JSON directement</span>
+$.<span class="fn">getJSON</span>(<span class="str">"api.php"</span>, <span class="kw">function</span>(data) {
+  <span class="fn">console</span>.<span class="fn">log</span>(data); <span class="cm">// objet JS prêt</span>
+});</pre>
+      </div>
+    </div>
+
+    <h3 class="sub">Exemple type examen : Afficher JSON dans un tableau HTML</h3>
+    <div class="alert warn"><span class="alert-icon">⭐</span><span>Cet exemple est très souvent demandé en examen ISTA. Apprenez-le par cœur !</span></div>
+
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <p style="font-size:13px; color:var(--text-dim); margin-bottom:0.3rem">📄 HTML (page web)</p>
+        <pre><span class="kw">&lt;button</span> id=<span class="str">"btnLoad"</span><span class="kw">&gt;</span>Charger<span class="kw">&lt;/button&gt;</span>
+<span class="kw">&lt;table</span> id=<span class="str">"tableau"</span> border=<span class="str">"1"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;tr&gt;</span>
+    <span class="kw">&lt;th&gt;</span>ID<span class="kw">&lt;/th&gt;</span>
+    <span class="kw">&lt;th&gt;</span>Nom<span class="kw">&lt;/th&gt;</span>
+    <span class="kw">&lt;th&gt;</span>Prix<span class="kw">&lt;/th&gt;</span>
+  <span class="kw">&lt;/tr&gt;</span>
+<span class="kw">&lt;/table&gt;</span>
+<span class="kw">&lt;div</span> id=<span class="str">"msg"</span><span class="kw">&gt;&lt;/div&gt;</span></pre>
+      </div>
+      <div>
+        <p style="font-size:13px; color:var(--text-dim); margin-bottom:0.3rem">📄 produits.php (serveur)</p>
+        <pre><span class="kw">&lt;?php</span>
+<span class="cm">// Réponse JSON du serveur</span>
+$data = [
+  ["id"=><span class="num">1</span>,"nom"=><span class="str">"Cahier"</span>,"prix"=><span class="num">5</span>],
+  ["id"=><span class="num">2</span>,"nom"=><span class="str">"Stylo"</span>,"prix"=><span class="num">2</span>],
+  ["id"=><span class="num">3</span>,"nom"=><span class="str">"Règle"</span>,"prix"=><span class="num">8</span>]
+];
+<span class="fn">header</span>(<span class="str">"Content-Type: application/json"</span>);
+echo <span class="fn">json_encode</span>($data);
+<span class="kw">?&gt;</span></pre>
+      </div>
+    </div>
+
+    <p style="font-size:13px; color:var(--text-dim); margin: 0.8rem 0 0.3rem">📄 jQuery AJAX (script.js)</p>
+    <pre>$(document).<span class="fn">ready</span>(<span class="kw">function</span>() {
+
+  $(<span class="str">"#btnLoad"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+    $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">"⏳ Chargement..."</span>);
+
+    $.<span class="fn">ajax</span>({
+      url:      <span class="str">"produits.php"</span>,
+      type:     <span class="str">"GET"</span>,
+      dataType: <span class="str">"json"</span>,
+
+      success: <span class="kw">function</span>(data) {
+        $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">""</span>); <span class="cm">// effacer le message</span>
+
+        <span class="cm">// Parcourir chaque produit du tableau JSON</span>
+        $.<span class="fn">each</span>(data, <span class="kw">function</span>(index, produit) {
+          <span class="kw">var</span> ligne = <span class="str">"&lt;tr&gt;"</span>
+            + <span class="str">"&lt;td&gt;"</span> + produit.id  + <span class="str">"&lt;/td&gt;"</span>
+            + <span class="str">"&lt;td&gt;"</span> + produit.nom + <span class="str">"&lt;/td&gt;"</span>
+            + <span class="str">"&lt;td&gt;"</span> + produit.prix + <span class="str">" DH&lt;/td&gt;"</span>
+            + <span class="str">"&lt;/tr&gt;"</span>;
+          $(<span class="str">"#tableau"</span>).<span class="fn">append</span>(ligne);
+        });
+      },
+
+      error: <span class="kw">function</span>(xhr, status, error) {
+        $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">"❌ Erreur : "</span> + error);
+      }
+    });
+  });
+
+});</pre>
+
+    <h3 class="sub">Différence : JS normal vs AJAX</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Critère</th><th>JavaScript normal</th><th>AJAX</th></tr>
+        <tr><td>Rechargement de page</td><td>✅ Oui, à chaque action</td><td>❌ Non, jamais</td></tr>
+        <tr><td>Communication serveur</td><td>Via formulaires/liens</td><td>Invisible, en arrière-plan</td></tr>
+        <tr><td>Expérience utilisateur</td><td>Interruptions</td><td>Fluide et continue</td></tr>
+        <tr><td>Format données</td><td>HTML complet</td><td>JSON / texte partiel</td></tr>
+        <tr><td>Exemples réels</td><td>Soumission formulaire classique</td><td>Google Maps, Messenger, live search</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ SECTION 4 — EXEMPLES EXAMEN ══ -->
+<div class="section ajax" id="exemples">
+  <div class="section-header">
+    <span class="num">04</span>
+    <h2>⚡ Exemples Type Examen</h2>
+  </div>
+  <div class="section-body">
+
+    <h3 class="sub">Exemple 1 : Recherche en temps réel</h3>
+    <pre><span class="cm">// Recherche pendant que l'utilisateur tape</span>
+$(<span class="str">"#recherche"</span>).<span class="fn">keyup</span>(<span class="kw">function</span>() {
+  <span class="kw">var</span> mot = $(this).<span class="fn">val</span>();
+
+  $.<span class="fn">ajax</span>({
+    url: <span class="str">"recherche.php"</span>,
+    type: <span class="str">"POST"</span>,
+    data: { q: mot },
+    dataType: <span class="str">"json"</span>,
+    success: <span class="kw">function</span>(resultats) {
+      $(<span class="str">"#liste"</span>).<span class="fn">empty</span>(); <span class="cm">// vider avant d'ajouter</span>
+      $.<span class="fn">each</span>(resultats, <span class="kw">function</span>(i, item) {
+        $(<span class="str">"#liste"</span>).<span class="fn">append</span>(<span class="str">"&lt;li&gt;"</span> + item.nom + <span class="str">"&lt;/li&gt;"</span>);
+      });
+    }
+  });
+});</pre>
+
+    <h3 class="sub">Exemple 2 : Supprimer un enregistrement</h3>
+    <pre>$(<span class="str">".btnSupprimer"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  <span class="kw">var</span> id = $(this).<span class="fn">data</span>(<span class="str">"id"</span>); <span class="cm">// &lt;button data-id="5"&gt;</span>
+  <span class="kw">var</span> ligne = $(this).<span class="fn">closest</span>(<span class="str">"tr"</span>); <span class="cm">// la ligne du tableau</span>
+
+  $.<span class="fn">ajax</span>({
+    url: <span class="str">"supprimer.php"</span>,
+    type: <span class="str">"POST"</span>,
+    data: { id: id },
+    dataType: <span class="str">"json"</span>,
+    success: <span class="kw">function</span>(rep) {
+      <span class="kw">if</span> (rep.status === <span class="str">"ok"</span>) {
+        ligne.<span class="fn">remove</span>(); <span class="cm">// supprimer visuellement</span>
+        $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">"✅ Supprimé avec succès"</span>);
+      }
+    },
+    error: <span class="kw">function</span>() {
+      $(<span class="str">"#msg"</span>).<span class="fn">html</span>(<span class="str">"❌ Impossible de supprimer"</span>);
+    }
+  });
+});</pre>
+
+    <h3 class="sub">Exemple 3 : Charger détails d'un select</h3>
+    <pre>$(<span class="str">"#categorie"</span>).<span class="fn">change</span>(<span class="kw">function</span>() {
+  <span class="kw">var</span> catId = $(this).<span class="fn">val</span>();
+
+  $.<span class="fn">ajax</span>({
+    url: <span class="str">"produits_cat.php"</span>,
+    type: <span class="str">"GET"</span>,
+    data: { cat: catId },
+    dataType: <span class="str">"json"</span>,
+    success: <span class="kw">function</span>(produits) {
+      <span class="kw">var</span> html = <span class="str">"&lt;option value=''&gt;-- Choisir --&lt;/option&gt;"</span>;
+      $.<span class="fn">each</span>(produits, <span class="kw">function</span>(i, p) {
+        html += <span class="str">"&lt;option value='"</span> + p.id + <span class="str">"'&gt;"</span> + p.nom + <span class="str">"&lt;/option&gt;"</span>;
+      });
+      $(<span class="str">"#produit"</span>).<span class="fn">html</span>(html); <span class="cm">// remplir le 2ème select</span>
+    }
+  });
+});</pre>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ SECTION 5 — PIÈGES ══ -->
+<div class="section extra" id="pieges">
+  <div class="section-header">
+    <span class="num">05</span>
+    <h2>🔴 Pièges Fréquents à l'Examen</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-red"></span> Piège 1 : Oublier document.ready</h3>
+        <pre><span class="cm">// ❌ MAUVAIS — élément pas encore chargé</span>
+$(<span class="str">"#btn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {...});
+
+<span class="cm">// ✅ BON — attendre le chargement DOM</span>
+$(document).<span class="fn">ready</span>(<span class="kw">function</span>() {
+  $(<span class="str">"#btn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {...});
+});</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-red"></span> Piège 2 : Oublier dataType json</h3>
+        <pre><span class="cm">// ❌ MAUVAIS — reponse = chaîne texte</span>
+$.<span class="fn">ajax</span>({ url: <span class="str">"api.php"</span>,
+  success: <span class="kw">function</span>(rep) {
+    rep.nom; <span class="cm">// undefined !</span>
+  }
+});
+
+<span class="cm">// ✅ BON — ajouter dataType</span>
+$.<span class="fn">ajax</span>({ url: <span class="str">"api.php"</span>,
+  dataType: <span class="str">"json"</span>, <span class="cm">// ← OBLIGATOIRE pour JSON</span>
+  success: <span class="kw">function</span>(rep) {
+    rep.nom; <span class="cm">// fonctionne !</span>
+  }
+});</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-red"></span> Piège 3 : val() vs html()</h3>
+        <pre><span class="cm">// val() = uniquement pour les inputs</span>
+$(<span class="str">"#nom"</span>).<span class="fn">val</span>(); <span class="cm">// ✅ pour &lt;input&gt;</span>
+$(<span class="str">"#div"</span>).<span class="fn">val</span>(); <span class="cm">// ❌ ne fonctionne pas</span>
+
+<span class="cm">// html() = pour les div, p, span...</span>
+$(<span class="str">"#div"</span>).<span class="fn">html</span>(); <span class="cm">// ✅ pour &lt;div&gt;</span>
+$(<span class="str">"#div"</span>).<span class="fn">text</span>(); <span class="cm">// ✅ sans balises HTML</span></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-red"></span> Piège 4 : GET vs POST confusion</h3>
+        <pre><span class="cm">// ❌ Envoyer mot de passe en GET</span>
+$.<span class="fn">ajax</span>({ type: <span class="str">"GET"</span>,
+  data: { password: <span class="str">"1234"</span> }
+}); <span class="cm">// visible dans l'URL !</span>
+
+<span class="cm">// ✅ Toujours POST pour données sensibles</span>
+$.<span class="fn">ajax</span>({ type: <span class="str">"POST"</span>,
+  data: { password: <span class="str">"1234"</span> }
+});</pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-red"></span> Piège 5 : JSON invalide côté PHP</h3>
+        <pre><span class="kw">&lt;?php</span>
+<span class="cm">// ❌ MAUVAIS — pas d'en-tête JSON</span>
+echo <span class="fn">json_encode</span>($data);
+
+<span class="cm">// ✅ BON — avec header obligatoire</span>
+<span class="fn">header</span>(<span class="str">"Content-Type: application/json"</span>);
+echo <span class="fn">json_encode</span>($data);
+<span class="kw">?&gt;</span></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-red"></span> Piège 6 : append sans empty</h3>
+        <pre><span class="cm">// ❌ MAUVAIS — les anciennes données restent</span>
+success: <span class="kw">function</span>(data) {
+  $.<span class="fn">each</span>(data, <span class="kw">function</span>(i, item) {
+    $(<span class="str">"#div"</span>).<span class="fn">append</span>(...);
+  });
+}
+
+<span class="cm">// ✅ BON — vider avant de remplir</span>
+success: <span class="kw">function</span>(data) {
+  $(<span class="str">"#div"</span>).<span class="fn">empty</span>(); <span class="cm">// ← TOUJOURS vider d'abord</span>
+  $.<span class="fn">each</span>(data, <span class="kw">function</span>(i, item) {
+    $(<span class="str">"#div"</span>).<span class="fn">append</span>(...);
+  });
+}</pre>
+      </div>
+    </div>
+
+    <h3 class="sub">Erreurs AJAX fréquentes</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Erreur</th><th>Cause probable</th><th>Solution</th></tr>
+        <tr><td>Rien ne s'affiche</td><td>Oublié <code>document.ready()</code></td><td>Entourer tout le code jQuery</td></tr>
+        <tr><td><code>undefined</code> dans success</td><td>Pas de <code>dataType: "json"</code></td><td>Ajouter le paramètre dataType</td></tr>
+        <tr><td>Requête échoue (error)</td><td>Mauvaise URL ou PHP plante</td><td>Vérifier l'URL, ouvrir les DevTools</td></tr>
+        <tr><td>Données se cumulent</td><td>Pas de <code>.empty()</code> avant append</td><td>Appeler <code>$("#el").empty()</code> d'abord</td></tr>
+        <tr><td>$ is not defined</td><td>jQuery non inclus</td><td>Ajouter la balise &lt;script&gt; jQuery</td></tr>
+        <tr><td>JSON.parse error</td><td>PHP renvoie du HTML (erreur PHP)</td><td>Corriger l'erreur PHP, ajouter header JSON</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ SECTION 6 — EXERCICES ══ -->
+<div class="section extra" id="exercices">
+  <div class="section-header">
+    <span class="num">06</span>
+    <h2>✏️ Mini Exercices</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="grid">
+      <div class="exercise">
+        <h4>✏️ Exercice 1 — Basique</h4>
+        <p>Créez un bouton "Afficher/Cacher" qui affiche ou cache un paragraphe avec <code>toggle()</code>.</p>
+        <pre><span class="cm">// Solution :</span>
+$(<span class="str">"#btnToggle"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  $(<span class="str">"#monTexte"</span>).<span class="fn">toggle</span>();
+});</pre>
+      </div>
+
+      <div class="exercise">
+        <h4>✏️ Exercice 2 — Formulaire</h4>
+        <p>Récupérez la valeur d'un input <code>#prenom</code> et affichez-la dans un div <code>#message</code> au clic d'un bouton.</p>
+        <pre><span class="cm">// Solution :</span>
+$(<span class="str">"#btn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  <span class="kw">var</span> p = $(<span class="str">"#prenom"</span>).<span class="fn">val</span>();
+  $(<span class="str">"#message"</span>).<span class="fn">html</span>(<span class="str">"Bonjour "</span> + p);
+});</pre>
+      </div>
+
+      <div class="exercise">
+        <h4>✏️ Exercice 3 — Liste dynamique</h4>
+        <p>Au clic sur un bouton, ajoutez un nouvel élément <code>&lt;li&gt;Nouvel item&lt;/li&gt;</code> dans une liste <code>#maListe</code>.</p>
+        <pre><span class="cm">// Solution :</span>
+$(<span class="str">"#btnAjouter"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  $(<span class="str">"#maListe"</span>).<span class="fn">append</span>(<span class="str">"&lt;li&gt;Nouvel item&lt;/li&gt;"</span>);
+});</pre>
+      </div>
+
+      <div class="exercise">
+        <h4>✏️ Exercice 4 — AJAX GET</h4>
+        <p>Faites une requête AJAX GET vers <code>employes.php</code> et affichez les noms dans un tableau HTML <code>#tableau</code>.</p>
+        <pre><span class="cm">// Solution :</span>
+$(<span class="str">"#btnLoad"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  $.<span class="fn">ajax</span>({
+    url: <span class="str">"employes.php"</span>,
+    type: <span class="str">"GET"</span>, dataType: <span class="str">"json"</span>,
+    success: <span class="kw">function</span>(data) {
+      $(<span class="str">"#tableau"</span>).<span class="fn">empty</span>();
+      $.<span class="fn">each</span>(data, <span class="kw">function</span>(i, e) {
+        $(<span class="str">"#tableau"</span>).<span class="fn">append</span>(
+          <span class="str">"&lt;tr&gt;&lt;td&gt;"</span>+e.nom+<span class="str">"&lt;/td&gt;&lt;/tr&gt;"</span>
+        );
+      });
+    }
+  });
+});</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ SECTION 7 — MÉMO ══ -->
+<div class="section extra" id="memo">
+  <div class="section-header">
+    <span class="num">07</span>
+    <h2>💡 Astuces de Mémorisation</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot dot-purple"></span> La formule jQuery</h3>
+        <div class="highlight-box purple">
+          <p style="font-family: 'JetBrains Mono', monospace; font-size: 18px; text-align: center; color: var(--accent5);">$("sélecteur").action()</p>
+          <p style="text-align: center; font-size: 13px; color: var(--text-dim); margin-top: 0.5rem;">C'est la seule formule à retenir pour jQuery !</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-purple"></span> Moyen mémo-technique AJAX</h3>
+        <pre style="font-size: 14px; line-height: 2;">$.<span class="fn">ajax</span>({
+  <span class="kw">U</span>rl      → où envoyer ?
+  <span class="kw">T</span>ype     → GET ou POST ?
+  <span class="kw">D</span>ataType → quel format ?
+  <span class="kw">D</span>ata     → quoi envoyer ?
+  <span class="kw">S</span>uccess  → si ça marche ?
+  <span class="kw">E</span>rror    → si ça plante ?
+});</pre>
+        <p style="font-size:13px; color: var(--accent4);">👉 Retenez : <strong>U-T-DD-S-E</strong></p>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-purple"></span> val / html / text : la règle</h3>
+        <div class="alert info"><span class="alert-icon">💡</span>
+          <div>
+            <p>🔷 <code>val()</code> → <strong>input, select, textarea</strong></p>
+            <p>🔷 <code>html()</code> → <strong>div, p, span</strong> (avec balises)</p>
+            <p>🔷 <code>text()</code> → <strong>div, p, span</strong> (sans balises)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot dot-purple"></span> GET vs POST — Simple</h3>
+        <div class="alert tip"><span class="alert-icon">💡</span>
+          <div>
+            <p>📖 <strong>GET</strong> = "Donne-moi des données" (lire)</p>
+            <p>📝 <strong>POST</strong> = "Prends ces données" (créer/modifier)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Checklist avant l'examen</h3>
+    <div class="highlight-box yellow">
+      <ul style="list-style: none; padding: 0;">
+        <li>✅ jQuery inclus avec la balise <code>&lt;script&gt;</code></li>
+        <li>✅ Tout le code jQuery dans <code>$(document).ready()</code></li>
+        <li>✅ Utiliser <code>val()</code> pour les inputs, <code>html()</code> pour les divs</li>
+        <li>✅ Ajouter <code>dataType: "json"</code> si le serveur renvoie du JSON</li>
+        <li>✅ Vider avec <code>.empty()</code> avant de remplir avec <code>.append()</code></li>
+        <li>✅ Toujours ajouter la fonction <code>error</code> dans $.ajax()</li>
+        <li>✅ Côté PHP : <code>header("Content-Type: application/json")</code></li>
+        <li>✅ Pour les formulaires : <code>e.preventDefault()</code> dans submit</li>
+      </ul>
+    </div>
+
+    <h3 class="sub">Tags clés à connaître</h3>
+    <div style="margin-top: 0.5rem; line-height: 2.5;">
+      <span class="tag tag-blue">$.ajax()</span>
+      <span class="tag tag-blue">$.get()</span>
+      <span class="tag tag-blue">$.post()</span>
+      <span class="tag tag-green">success</span>
+      <span class="tag tag-red">error</span>
+      <span class="tag tag-yellow">dataType:"json"</span>
+      <span class="tag tag-blue">$.each()</span>
+      <span class="tag tag-green">.html()</span>
+      <span class="tag tag-green">.text()</span>
+      <span class="tag tag-green">.val()</span>
+      <span class="tag tag-yellow">.append()</span>
+      <span class="tag tag-yellow">.empty()</span>
+      <span class="tag tag-blue">.hide()</span>
+      <span class="tag tag-blue">.show()</span>
+      <span class="tag tag-blue">.toggle()</span>
+      <span class="tag tag-green">document.ready()</span>
+      <span class="tag tag-red">.remove()</span>
+      <span class="tag tag-yellow">addClass()</span>
+      <span class="tag tag-red">preventDefault()</span>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p>📚 Résumé JS · jQuery · AJAX — Préparation Examen OFPPT/ISTA Développement Digital</p>
+  <p style="margin-top: 0.3rem; opacity: 0.5;">Bonne chance à l'examen ! 🎯</p>
+</footer>
+
+</body>
+</html>
